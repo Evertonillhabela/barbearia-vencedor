@@ -10,7 +10,15 @@ Supabase — o mesmo modelo que já funciona no Restaurante O Sabor Venezuelano.
 | `index.html` | Página pública do cliente: serviços, preços, agendamento |
 | `painel.html` | Painel do Dono: agenda, clientes, serviços, configurações (com login) |
 | `config.js` | Endereço do banco (Supabase) e a chave pública — **preencher antes de publicar** |
+| `storage-midias.sql` | Cria o bucket público `midias` do Storage (fotos dos serviços) — rodar no SQL Editor, ver Passo 3 |
 | `README.md` | Este guia |
+
+Visual (atualizado em 18/12/2026): cara de site profissional de
+agendamento — marca "BV" em círculo dourado, nome em tipografia
+elegante (Playfair Display), cartões de serviço com foto grande,
+preço em destaque, etapas numeradas 1–4, rodapé com endereço e
+horário. Preto/dourado refinado, mobile-first, sem texto sobrando.
+O mesmo padrão visual vale para o painel do dono.
 
 Banco: projeto Supabase **barbearia-vencedor**
 (`https://dhcaleiztwmdelqmvago.supabase.co`), já criado e populado com o
@@ -48,7 +56,30 @@ agendamento não funciona.
 4. Teste: abra `painel.html`, entre com e-mail e senha. Sem login, a
    agenda e os clientes **não** podem aparecer.
 
-## Passo 3 · Publicar no GitHub Pages (grátis)
+## Passo 3 · Fotos dos serviços (Storage) — rodar ANTES de testar o upload
+
+A foto de cada serviço fica no bucket público **`midias`** do Supabase
+Storage e o endereço público é gravado em `servicos.foto_url`.
+
+1. No painel do Supabase do projeto **barbearia-vencedor**, abra o
+   **SQL Editor**, cole o conteúdo de **`storage-midias.sql`** e rode.
+   Ele cria o bucket público `midias` e as políticas: leitura pública
+   (a página do cliente mostra as fotos) e escrita/troca/remoção
+   **só para usuário logado** (o dono, pelo painel). É idempotente:
+   pode rodar de novo sem problema.
+2. Só depois disso teste o upload: no **Painel do Dono → Serviços e
+   preços**, cada serviço tem prévia da foto, botão **Enviar
+   foto/Trocar foto** (arquivo de imagem de até 5 MB, enviado para
+   `servicos/<slug>.<ext>`), botão **Remover foto** e um campo de
+   **URL** como alternativa (colar o endereço de uma foto já hospedada
+   e salvar o serviço).
+3. Sem foto, a página do cliente mostra um fundo elegante com a
+   **inicial do serviço** — nada quebra.
+
+Sem rodar este SQL, o envio de foto no painel retorna erro (o bucket
+ainda não existe) — o restante do sistema funciona normalmente.
+
+## Passo 4 · Publicar no GitHub Pages (grátis)
 
 > Netlify está pausado até 12/01/2027 (créditos), por isso o caminho
 > desta fase é o GitHub Pages, na conta **Evertonillhabela**.
@@ -81,6 +112,17 @@ continua no ar até o link novo ser aprovado e divulgado.
   barbearia com a mensagem pronta. Se a gravação falhar (sem internet),
   a página avisa e **não** abre o WhatsApp — não existe agendamento que
   o painel não tenha visto.
+- **Foto do serviço**: o cartão na página do cliente mostra a foto de
+  `servicos.foto_url`; sem foto, mostra a inicial do serviço num fundo
+  dourado elegante. O Everton envia/troca/remove a foto pelo painel
+  (bucket `midias`, ver Passo 3) — sem republicar nada.
+- **Política de cancelamento (30 minutos)**: a página mostra o aviso
+  na etapa de confirmação e de novo na tela final ("Precisa cancelar?
+  Avise com pelo menos 30 minutos de antecedência pelo WhatsApp
+  (12) 99194-1475, para não atrapalhar a agenda."), e a mensagem de
+  WhatsApp de todo agendamento leva a linha "⚠️ Se precisar cancelar,
+  avise com 30 min de antecedência, por favor." No painel, a política
+  aparece como texto informativo nas Configurações (fixa nesta versão).
 - **Horário exclusivo (20h–23h)**: aparece com o preço do exclusivo e o
   aviso de que depende da autorização do Everton.
 - **Resumo falado**: antes de confirmar, a página fala (voz do aparelho,
@@ -117,7 +159,12 @@ Como cliente (celular, sem login):
 - [ ] Agendar um corte às 21h mostra o preço do **exclusivo** e o aviso
       de autorização.
 - [ ] Ao confirmar, o agendamento é gravado e o WhatsApp abre com a
-      mensagem completa (serviço, dia, hora e valor).
+      mensagem completa (serviço, dia, hora e valor) **incluindo a
+      linha do cancelamento de 30 min**.
+- [ ] Na etapa 4 e na tela final aparece o aviso da política de
+      cancelamento (30 minutos, WhatsApp (12) 99194-1475).
+- [ ] Serviço com foto mostra a foto no cartão; serviço sem foto
+      mostra a inicial num fundo dourado.
 - [ ] O mesmo horário, voltando na página, aparece **ocupado**.
 - [ ] Desligar a internet e tentar confirmar: aparece o aviso de erro e
       o WhatsApp **não** abre.
@@ -143,6 +190,14 @@ Como dono (painel):
       por telefone; o botão abre o WhatsApp do cliente.
 - [ ] Editar um preço de serviço, salvar, e conferir o novo preço na
       página do cliente (sem republicar nada).
+- [ ] (Com o `storage-midias.sql` já rodado) Enviar uma foto para um
+      serviço na aba Serviços: a prévia muda e a foto aparece no
+      cartão da página do cliente. Trocar a foto substitui a anterior;
+      **Remover foto** volta a mostrar a inicial do serviço.
+- [ ] Colar a URL de uma foto no campo de URL de um serviço, salvar,
+      e conferir que ela aparece na página do cliente.
+- [ ] Nas Configurações, conferir a caixa informativa da política de
+      cancelamento de 30 minutos.
 - [ ] Adicionar um dia fechado de teste e conferir que a página do
       cliente risca esse dia; depois remover.
 - [ ] Anunciante de teste: mudar para `ativo` no painel e conferir que

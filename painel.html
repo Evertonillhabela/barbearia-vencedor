@@ -4,76 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel do Dono — Barbearia Vencedor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --preto:#0d0d0d; --cartao:#1a1a1a; --cartao2:#222;
-    --dourado:#d4af37; --dourado2:#b8912a;
-    --texto:#f5f0e1; --suave:#b8b2a3; --erro:#ff7b7b; --ok:#7bd88a;
-    --raio:14px;
+    --preto:#0a0a0a; --fundo:#101010; --cartao:#161616; --cartao2:#1e1e1e;
+    --linha:#2b2b2b; --linha2:#3a3a3a;
+    --dourado:#d4af37; --dourado-claro:#f1d87a; --dourado2:#b8912a; --dourado-fundo:#2e2708;
+    --texto:#f7f3e8; --suave:#b3ac9c; --erro:#ff8f8f; --ok:#8fe0a0; --verde:#22b358;
+    --raio:18px;
+    --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-       background:var(--preto); color:var(--texto)}
-  .wrap{max-width:720px; margin:0 auto; padding:0 14px 46px}
-  h1{font-size:22px; color:var(--dourado); margin:0}
-  h2{font-size:18px; color:var(--dourado); margin:4px 0 10px}
-  .suave{color:var(--suave); font-size:13px}
-  .card{background:var(--cartao); border:1px solid #2c2c2c; border-radius:var(--raio);
-        padding:16px; margin-top:16px}
-  label{display:block; font-size:14px; margin:12px 0 5px; color:var(--suave)}
-  input,select{width:100%; padding:12px; border-radius:10px; border:1px solid #3a3a3a;
-        background:#111; color:var(--texto); font-size:16px}
-  .btn{border:none; border-radius:10px; cursor:pointer; padding:12px 16px;
-       font-size:15px; font-weight:800}
-  .btn-ouro{background:var(--dourado); color:#111}
-  .btn-wa{background:#22b358; color:#fff}
-  .btn-fantasma{background:transparent; color:var(--dourado); border:1px solid var(--dourado2)}
-  .btn-perigo{background:transparent; color:var(--erro); border:1px solid #6b2b2b}
+  body{margin:0; font-family:var(--sans); color:var(--texto);
+       background:
+         radial-gradient(120% 340px at 50% -60px, rgba(212,175,55,.12), rgba(212,175,55,0) 70%),
+         linear-gradient(180deg,var(--preto),var(--fundo) 340px);
+       background-color:var(--preto)}
+  .wrap{max-width:760px; margin:0 auto; padding:0 16px 48px}
+  h1{font-size:24px; color:var(--texto); margin:0; font-family:var(--serif); font-weight:800}
+  h1 .ouro{color:var(--dourado)}
+  h2{font-size:18px; color:var(--texto); margin:4px 0 10px; font-weight:700}
+  .suave{color:var(--suave); font-size:13.5px; line-height:1.5}
+  .card{background:linear-gradient(180deg,#181818,var(--cartao));
+        border:1px solid var(--linha); border-radius:var(--raio);
+        padding:20px 18px; margin-top:20px; box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  label{display:block; font-size:13.5px; font-weight:600; margin:13px 0 6px; color:var(--suave)}
+  input,select{width:100%; padding:13px; border-radius:12px; border:1px solid var(--linha2);
+        background:#0f0f0f; color:var(--texto); font-size:16px; font-family:var(--sans)}
+  input:focus,select:focus{outline:none; border-color:var(--dourado2);
+        box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+  .btn{border:none; border-radius:12px; cursor:pointer; padding:13px 18px;
+       font-size:15px; font-weight:800; font-family:var(--sans)}
+  .btn-ouro{background:linear-gradient(180deg,var(--dourado-claro),var(--dourado)); color:#191300}
+  .btn-wa{background:linear-gradient(180deg,#27c261,var(--verde)); color:#fff}
+  .btn-fantasma{background:transparent; color:var(--dourado); border:1.5px solid var(--dourado2)}
+  .btn-perigo{background:transparent; color:var(--erro); border:1.5px solid #6b2b2b}
   .btn:disabled{opacity:.55; cursor:wait}
-  .btn-mini{padding:8px 11px; font-size:13px; border-radius:8px}
-  .alerta{display:none; border-radius:10px; padding:12px 14px; margin-top:12px; font-size:15px; line-height:1.5}
-  .alerta.erro{display:block; background:#3a1414; border:1px solid var(--erro); color:#ffd7d7}
-  .alerta.ok{display:block; background:#14301a; border:1px solid var(--ok); color:#d9f5de}
-  .alerta.config{display:block; background:#2e2708; border:1px solid var(--dourado2)}
+  .btn-mini{padding:9px 12px; font-size:13px; border-radius:9px}
+  .alerta{display:none; border-radius:12px; padding:13px 15px; margin-top:14px; font-size:15px; line-height:1.55}
+  .alerta.erro{display:block; background:#381414; border:1px solid #7a3030; color:#ffd9d9}
+  .alerta.ok{display:block; background:#12301b; border:1px solid #2c6b3e; color:#dcf6e1}
+  .alerta.config{display:block; background:var(--dourado-fundo); border:1px solid var(--dourado2)}
   .escondido{display:none !important}
 
+  /* Marca (login e topo) */
+  .marca{width:72px; height:72px; margin:0 auto 12px; border-radius:50%;
+         border:2px solid var(--dourado);
+         box-shadow:0 0 0 5px rgba(212,175,55,.12), inset 0 0 0 3px #0a0a0a, inset 0 0 0 5px rgba(212,175,55,.55);
+         background:radial-gradient(circle at 50% 32%, #262626, #101010 75%);
+         display:flex; align-items:center; justify-content:center;
+         font-family:var(--serif); font-weight:800; font-size:28px; letter-spacing:1px;
+         color:var(--dourado)}
+  .marca-mini{width:46px; height:46px; font-size:19px; margin:0; flex:0 0 auto}
+
   /* Topo logado */
-  .topo{display:flex; align-items:center; justify-content:space-between; gap:10px;
-        padding:18px 2px 0; flex-wrap:wrap}
+  .topo{display:flex; align-items:center; justify-content:space-between; gap:12px;
+        padding:22px 2px 0; flex-wrap:wrap}
+  .topo .ident{display:flex; align-items:center; gap:12px}
   .topo .acoes{display:flex; gap:8px; flex-wrap:wrap}
 
   /* Abas */
-  .abas{display:flex; gap:6px; overflow-x:auto; margin-top:16px; padding-bottom:4px}
-  .aba{flex:0 0 auto; border:1px solid #3a3a3a; background:var(--cartao2); color:var(--texto);
-       border-radius:999px; padding:10px 15px; font-size:14px; font-weight:700; cursor:pointer}
-  .aba.ativa{background:var(--dourado); color:#111; border-color:var(--dourado)}
+  .abas{display:flex; gap:7px; overflow-x:auto; margin-top:18px; padding-bottom:4px; scrollbar-width:none}
+  .abas::-webkit-scrollbar{display:none}
+  .aba{flex:0 0 auto; border:1.5px solid var(--linha2); background:var(--cartao2); color:var(--texto);
+       border-radius:999px; padding:10px 16px; font-size:14px; font-weight:700; cursor:pointer; font-family:var(--sans)}
+  .aba.ativa{background:linear-gradient(180deg,var(--dourado-claro),var(--dourado)); color:#191300; border-color:var(--dourado)}
 
   /* Totais */
-  .totais{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px}
-  .total{background:var(--cartao); border:1px solid #2c2c2c; border-radius:var(--raio); padding:14px}
-  .total .rot{font-size:12px; color:var(--suave); text-transform:uppercase; letter-spacing:.5px}
-  .total .val{font-size:24px; font-weight:800; color:var(--dourado); margin-top:2px}
-  .total .det{font-size:13px; color:var(--suave)}
+  .totais{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px}
+  .total{background:linear-gradient(180deg,#181818,var(--cartao)); border:1px solid var(--linha);
+         border-radius:var(--raio); padding:16px; box-shadow:0 10px 26px rgba(0,0,0,.3)}
+  .total .rot{font-size:11.5px; color:var(--suave); text-transform:uppercase; letter-spacing:1.2px; font-weight:700}
+  .total .val{font-size:27px; font-weight:800; color:var(--dourado); margin-top:3px}
+  .total .det{font-size:13px; color:var(--suave); margin-top:2px}
 
   /* Agendamentos */
-  .ag{border:1px solid #333; border-radius:12px; padding:12px 14px; margin-top:10px; background:var(--cartao2)}
+  .ag{border:1px solid var(--linha); border-radius:14px; padding:13px 15px; margin-top:11px; background:var(--cartao2)}
   .ag .linha1{display:flex; justify-content:space-between; gap:8px; align-items:baseline}
-  .ag .hora{font-size:19px; font-weight:800; color:var(--dourado)}
-  .ag .nome{font-weight:700; font-size:16px}
-  .ag .det{color:var(--suave); font-size:14px; line-height:1.55; margin-top:2px}
-  .ag .botoes{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .ag .hora{font-size:20px; font-weight:800; color:var(--dourado)}
+  .ag .nome{font-weight:700; font-size:16px; margin-top:2px}
+  .ag .det{color:var(--suave); font-size:14px; line-height:1.6; margin-top:2px}
+  .ag .botoes{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px}
   .selo{font-size:11px; font-weight:800; border-radius:6px; padding:2px 7px; white-space:nowrap}
   .selo-pagina{background:#274b73; color:#cfe6ff}
   .selo-painel{background:#3a3a3a; color:#ddd}
-  .selo-cat{background:var(--dourado); color:#111}
+  .selo-cat{background:var(--dourado); color:#191300}
   .selo-st-agendado{background:#5a4a12; color:#ffe98a}
   .selo-st-confirmado{background:#14532d; color:#bbf7d0}
   .selo-st-concluido{background:#1e3a5f; color:#bfdbfe}
   .selo-st-cancelado{background:#5f1d1d; color:#fecaca}
   .selo-st-faltou{background:#4a2c12; color:#fed7aa}
 
-  /* Clientes / tabelas simples */
-  .item{border:1px solid #333; border-radius:12px; padding:12px 14px; margin-top:10px;
+  /* Clientes / itens simples */
+  .item{border:1px solid var(--linha); border-radius:14px; padding:13px 15px; margin-top:11px;
         background:var(--cartao2); display:flex; justify-content:space-between; gap:10px;
         align-items:center; flex-wrap:wrap}
   .item .quem{font-weight:700}
@@ -81,10 +107,33 @@
   .grade2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   @media (max-width:520px){ .grade2{grid-template-columns:1fr} }
 
+  /* Foto do serviço (aba Serviços) */
+  .foto-bloco{display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;
+        background:#141414; border:1px solid var(--linha); border-radius:14px;
+        padding:12px; margin-top:6px}
+  .foto-prev{width:132px; height:96px; border-radius:10px; overflow:hidden; flex:0 0 auto;
+        background:linear-gradient(140deg,#2b2b2b,#3a2f10 60%,#241d05);
+        display:flex; align-items:center; justify-content:center;
+        border:1px solid var(--linha2)}
+  .foto-prev img{width:100%; height:100%; object-fit:cover; display:block}
+  .foto-prev span{font-family:var(--serif); font-weight:800; font-size:36px; color:rgba(212,175,55,.85)}
+  .foto-acoes{flex:1 1 220px; min-width:200px}
+  .foto-acoes .linha-botoes{display:flex; gap:7px; flex-wrap:wrap}
+  .foto-status{font-size:13px; margin-top:8px; min-height:18px; line-height:1.45}
+  .foto-status.ok{color:var(--ok)} .foto-status.erro{color:var(--erro)}
+
+  /* Caixa informativa (política de cancelamento) */
+  .info-box{display:flex; gap:11px; margin-top:22px; padding:14px 16px;
+        background:rgba(212,175,55,.07); border:1px solid rgba(212,175,55,.35);
+        border-radius:14px; font-size:14px; line-height:1.6}
+  .info-box .icone{font-size:19px; line-height:1.35}
+  .info-box b{color:var(--dourado-claro)}
+
   /* Barrinha de alerta de agendamento novo */
   #bannerNovo{position:fixed; top:0; left:0; right:0; z-index:99; display:none;
-    background:var(--dourado); color:#111; padding:14px 16px; font-weight:700;
-    box-shadow:0 4px 18px rgba(0,0,0,.5); cursor:pointer; line-height:1.45}
+    background:linear-gradient(180deg,var(--dourado-claro),var(--dourado)); color:#191300;
+    padding:15px 17px; font-weight:800;
+    box-shadow:0 6px 22px rgba(0,0,0,.55); cursor:pointer; line-height:1.45}
   #bannerNovo small{display:block; font-weight:600}
 </style>
 </head>
@@ -96,10 +145,10 @@
 
   <!-- ======== LOGIN ======== -->
   <section id="telaLogin">
-    <div style="text-align:center; padding:34px 0 4px">
-      <div style="font-size:42px">✂️</div>
+    <div style="text-align:center; padding:38px 0 4px">
+      <div class="marca">BV</div>
       <h1>Painel do Dono</h1>
-      <p class="suave">Barbearia Vencedor · área só do Everton</p>
+      <p class="suave">Barbearia <span style="color:var(--dourado)">Vencedor</span> · área só do dono</p>
     </div>
     <div id="avisoConfig" class="alerta config escondido">
       ⚙️ Falta colar a chave pública do banco no arquivo <b>config.js</b>.
@@ -119,9 +168,12 @@
   <!-- ======== PAINEL (só depois do login) ======== -->
   <section id="telaPainel" class="escondido">
     <div class="topo">
-      <div>
-        <h1>✂️ Painel do Dono</h1>
-        <div class="suave" id="usuarioLogado"></div>
+      <div class="ident">
+        <div class="marca marca-mini">BV</div>
+        <div>
+          <h1>Painel do <span class="ouro">Dono</span></h1>
+          <div class="suave" id="usuarioLogado"></div>
+        </div>
       </div>
       <div class="acoes">
         <button class="btn btn-fantasma btn-mini" id="btnSom" type="button">🔔 Ativar alerta sonoro</button>
@@ -183,7 +235,9 @@
     <div class="card escondido" data-pagina="servicos">
       <h2>Serviços e preços</h2>
       <p class="suave">Preços em reais. Deixe o preço exclusivo ou especial vazio
-      quando não tiver (vale o preço normal). Toque em salvar em cada serviço alterado.</p>
+      quando não tiver (vale o preço normal). A <b>foto</b> de cada serviço aparece
+      no cartão da página do cliente — envie uma foto, troque ou remova quando quiser.
+      Toque em salvar em cada serviço alterado.</p>
       <div id="listaServicos"><p class="suave">Carregando…</p></div>
     </div>
 
@@ -216,6 +270,17 @@
       </div>
       <div class="alerta" id="alertaConfig"></div>
       <button class="btn btn-ouro" id="btnSalvarConfig" style="width:100%; margin-top:14px">Salvar configurações</button>
+
+      <div class="info-box">
+        <div class="icone">⚠️</div>
+        <div><b>Política de cancelamento (30 minutos)</b><br>
+        O cliente é avisado na página de agendamento e na mensagem do WhatsApp:
+        <b>“Precisa cancelar? Avise com pelo menos 30 minutos de antecedência pelo
+        WhatsApp (12) 99194-1475, para não atrapalhar a agenda.”</b><br>
+        <span class="suave">Quem não tiver intimidade com o aplicativo pode cancelar
+        direto pelo WhatsApp da barbearia. Texto fixo nesta versão — para mudar,
+        é preciso atualizar a página.</span></div>
+      </div>
 
       <h2 style="margin-top:26px">Dias fechados</h2>
       <p class="suave">Nestes dias a página do cliente não oferece agendamento.</p>
@@ -597,7 +662,13 @@ function renderClientes(){
   });
 }
 
-// ---------- serviços e preços (edição) ----------
+// ---------- serviços e preços (edição, com foto) ----------
+// A foto vai para o bucket público "midias" do Supabase Storage
+// (caminho servicos/<slug>.<ext>) e a URL pública fica gravada
+// em servicos.foto_url — é ela que a página do cliente mostra.
+// O bucket e as políticas são criados pelo arquivo
+// storage-midias.sql (rodar no SQL Editor antes de testar aqui).
+const BUCKET_MIDIAS = 'midias';
 function montarServicosEdicao(){
   const box = $('listaServicos'); box.innerHTML = '';
   if (!servicosPainel.length){ box.innerHTML = '<p class="suave">Nenhum serviço.</p>'; return; }
@@ -606,6 +677,20 @@ function montarServicosEdicao(){
     const div = document.createElement('div'); div.className = 'item';
     div.style.display = 'block';
     div.innerHTML =
+      '<label style="margin-top:2px">Foto do serviço (aparece na página do cliente)</label>'+
+      '<div class="foto-bloco">'+
+        '<div class="foto-prev" data-f="prev"></div>'+
+        '<div class="foto-acoes">'+
+          '<div class="linha-botoes">'+
+            '<button type="button" class="btn btn-ouro btn-mini" data-f="btnFoto">📷 Enviar foto</button>'+
+            '<button type="button" class="btn btn-perigo btn-mini" data-f="btnRemoverFoto">Remover foto</button>'+
+          '</div>'+
+          '<input type="file" accept="image/*" data-f="arquivo" class="escondido">'+
+          '<div class="foto-status" data-f="fotoStatus"></div>'+
+        '</div>'+
+      '</div>'+
+      '<label>…ou cole o endereço (URL) de uma foto</label>'+
+      '<input data-f="foto_url" placeholder="https://…" value="'+(s.foto_url || '').replace(/"/g,'&quot;')+'">'+
       '<label>Nome</label><input data-f="nome" value="'+s.nome.replace(/"/g,'&quot;')+'">'+
       '<div class="grade2">'+
       '<div><label>Duração (min)</label><input data-f="duracao" type="number" value="'+s.duracao_min+'"></div>'+
@@ -615,11 +700,77 @@ function montarServicosEdicao(){
       '</div>'+
       '<label style="display:flex; gap:8px; align-items:center; margin-top:14px">'+
       '<input data-f="ativo" type="checkbox" style="width:auto" '+(s.ativo ? 'checked' : '')+'> Serviço ativo (aparece na página)</label>';
+    const q = f => div.querySelector('[data-f="'+f+'"]');
+
+    // ----- foto: prévia, upload, troca e remoção -----
+    function pintarPrevia(url){
+      const prev = q('prev');
+      prev.innerHTML = url
+        ? '<img src="'+url.replace(/"/g,'&quot;')+'" alt="">'
+        : '<span>'+s.nome.trim().charAt(0).toUpperCase()+'</span>';
+      q('btnFoto').textContent = url ? '📷 Trocar foto' : '📷 Enviar foto';
+      q('btnRemoverFoto').style.display = url ? '' : 'none';
+    }
+    function fotoStatus(tipo, texto){
+      const st = q('fotoStatus');
+      st.className = 'foto-status'+(tipo ? ' '+tipo : '');
+      st.textContent = texto || '';
+    }
+    async function gravarFotoUrl(url){
+      const { error } = await sb.from('servicos').update({ foto_url: url }).eq('id', s.id);
+      if (!error){ s.foto_url = url; q('foto_url').value = url || ''; pintarPrevia(url); }
+      return !error;
+    }
+    pintarPrevia(s.foto_url);
+    q('btnFoto').onclick = () => q('arquivo').click();
+    q('arquivo').onchange = async () => {
+      const file = q('arquivo').files && q('arquivo').files[0];
+      if (!file) return;
+      if (!file.type || file.type.indexOf('image/') !== 0){
+        fotoStatus('erro', 'Escolha um arquivo de imagem (foto).'); return;
+      }
+      if (file.size > 5 * 1024 * 1024){
+        fotoStatus('erro', 'Foto muito grande (máximo 5 MB). Tire um print ou diminua a foto.'); return;
+      }
+      let ext = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g,'');
+      if (!ext || ext.length > 5){
+        ext = file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
+      }
+      if (ext === 'jpeg') ext = 'jpg';
+      const caminho = 'servicos/'+s.slug+'.'+ext;
+      const btnF = q('btnFoto');
+      btnF.disabled = true; fotoStatus('', '⏳ Enviando a foto…');
+      const { error: erroUp } = await sb.storage.from(BUCKET_MIDIAS)
+        .upload(caminho, file, { upsert: true, contentType: file.type });
+      if (erroUp){
+        btnF.disabled = false;
+        fotoStatus('erro', 'Não consegui enviar. Se for a primeira vez, confira se o arquivo storage-midias.sql já foi rodado no Supabase.');
+        return;
+      }
+      const { data: pub } = sb.storage.from(BUCKET_MIDIAS).getPublicUrl(caminho);
+      // "?v=" força o navegador a mostrar a foto nova, sem cache da antiga
+      const urlPublica = pub.publicUrl + '?v=' + Date.now();
+      const ok = await gravarFotoUrl(urlPublica);
+      btnF.disabled = false;
+      fotoStatus(ok ? 'ok' : 'erro',
+        ok ? '✅ Foto salva! Já aparece na página do cliente.'
+           : 'A foto subiu, mas não consegui gravar o endereço no serviço. Tente salvar o serviço.');
+    };
+    q('btnRemoverFoto').onclick = async () => {
+      const btnR = q('btnRemoverFoto');
+      btnR.disabled = true; fotoStatus('', '⏳ Removendo…');
+      const ok = await gravarFotoUrl(null);
+      btnR.disabled = false;
+      fotoStatus(ok ? 'ok' : 'erro',
+        ok ? '✅ Foto removida. A página volta a mostrar a inicial do serviço.'
+           : 'Não consegui remover agora. Tente de novo.');
+    };
+
+    // ----- salvar nome, preços, duração, ativo e foto (URL) -----
     const b = document.createElement('button');
     b.className = 'btn btn-ouro btn-mini'; b.textContent = 'Salvar este serviço';
     b.style.marginTop = '10px';
     b.onclick = async () => {
-      const q = f => div.querySelector('[data-f="'+f+'"]');
       const centavos = v => {
         v = String(v).trim().replace(/\./g,'').replace(',', '.');
         if (v === '') return null;
@@ -635,6 +786,7 @@ function montarServicosEdicao(){
         preco_centavos: preco,
         preco_exclusivo_centavos: centavos(q('exclusivo').value),
         preco_especial_centavos: centavos(q('especial').value),
+        foto_url: q('foto_url').value.trim() || null,
         ativo: q('ativo').checked
       }).eq('id', s.id);
       b.disabled = false; b.textContent = 'Salvar este serviço';
