@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barbearia Vencedor — Agende seu horário</title>
+<meta name="description" content="Barbearia Vencedor, Barra Velha, Ilhabela. Veja serviços e preços e agende seu horário.">
+<style>
+  :root{
+    --preto:#0d0d0d; --cartao:#1a1a1a; --cartao2:#222;
+    --dourado:#d4af37; --dourado2:#b8912a;
+    --texto:#f5f0e1; --suave:#b8b2a3; --erro:#ff7b7b; --ok:#7bd88a;
+    --raio:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--preto); color:var(--texto);}
+  .wrap{max-width:560px; margin:0 auto; padding:0 14px 40px}
+
+  /* Cabeçalho */
+  header{text-align:center; padding:26px 10px 8px}
+  .logo{font-size:44px}
+  h1{margin:4px 0 2px; font-size:28px; color:var(--dourado); letter-spacing:.5px}
+  .sub{color:var(--suave); font-size:14px; line-height:1.5}
+  .sub b{color:var(--texto)}
+
+  /* Slider de publicidade */
+  #sliderSec{display:none; margin:16px 0 4px}
+  .slider{position:relative; overflow:hidden; border-radius:var(--raio);
+          border:1px solid #333; background:var(--cartao)}
+  .slide{display:none; text-align:center}
+  .slide.ativa{display:block}
+  .slide img,.slide video{width:100%; max-height:260px; object-fit:cover; display:block}
+  .slide .nome{padding:10px; font-weight:700; color:var(--dourado)}
+  .slide.cta{padding:26px 18px}
+  .slide.cta p{margin:6px 0 14px; color:var(--suave)}
+  .dots{text-align:center; padding:8px 0 2px}
+  .dot{display:inline-block; width:9px; height:9px; border-radius:50%;
+       background:#444; margin:0 3px; cursor:pointer}
+  .dot.ativa{background:var(--dourado)}
+
+  /* Cartões e etapas */
+  .card{background:var(--cartao); border:1px solid #2c2c2c; border-radius:var(--raio);
+        padding:16px; margin-top:16px}
+  .card h2{margin:0 0 4px; font-size:19px; color:var(--dourado)}
+  .card .dica{color:var(--suave); font-size:13px; margin:0 0 12px}
+  .card.bloqueado{opacity:.45; pointer-events:none}
+
+  /* Serviços */
+  .servicos{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .serv{border:2px solid #333; border-radius:12px; overflow:hidden; cursor:pointer;
+        background:var(--cartao2); text-align:left; padding:0; color:var(--texto); width:100%}
+  .serv img,.serv .semfoto{width:100%; height:92px; object-fit:cover; display:block}
+  .serv .semfoto{background:linear-gradient(135deg,#2a2a2a,#3a2f10);
+                 display:flex; align-items:center; justify-content:center; font-size:34px}
+  .serv .info{padding:9px 10px 11px}
+  .serv .nome{font-weight:700; font-size:15px; line-height:1.25}
+  .serv .preco{color:var(--dourado); font-weight:800; font-size:17px; margin-top:3px}
+  .serv .dur{color:var(--suave); font-size:12px}
+  .serv.sel{border-color:var(--dourado); box-shadow:0 0 0 2px var(--dourado2) inset}
+
+  /* Dias */
+  .dias{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 10px}
+  .dia{min-width:62px; text-align:center; border:2px solid #333; background:var(--cartao2);
+       color:var(--texto); border-radius:12px; padding:9px 4px; cursor:pointer}
+  .dia .sem{font-size:11px; color:var(--suave); text-transform:uppercase}
+  .dia .num{font-size:20px; font-weight:800}
+  .dia .mes{font-size:11px; color:var(--suave)}
+  .dia.sel{border-color:var(--dourado)}
+  .dia.off{opacity:.35; cursor:not-allowed; text-decoration:line-through}
+  .dia .tag{display:block; font-size:10px; color:var(--dourado); text-decoration:none}
+
+  /* Horários */
+  .horas{display:flex; flex-wrap:wrap; gap:8px}
+  .hora{border:2px solid #333; background:var(--cartao2); color:var(--texto);
+        border-radius:10px; padding:11px 14px; font-size:16px; font-weight:700; cursor:pointer}
+  .hora.sel{border-color:var(--dourado); background:#2e2708}
+  .hora.off{opacity:.35; cursor:not-allowed; text-decoration:line-through}
+  .aviso-exclusivo{display:none; background:#2e2708; border:1px solid var(--dourado2);
+        border-radius:10px; padding:10px 12px; font-size:14px; margin-top:12px; line-height:1.45}
+  .grupo-titulo{font-size:13px; color:var(--suave); text-transform:uppercase;
+        letter-spacing:.6px; margin:14px 0 8px}
+  .grupo-titulo:first-child{margin-top:0}
+
+  /* Formulário */
+  label{display:block; font-size:14px; margin:12px 0 5px; color:var(--suave)}
+  input,select{width:100%; padding:13px; border-radius:10px; border:1px solid #3a3a3a;
+        background:#111; color:var(--texto); font-size:16px}
+  .resumo{background:#111; border:1px dashed var(--dourado2); border-radius:10px;
+        padding:12px 14px; font-size:15px; line-height:1.6; margin-top:14px}
+  .resumo .valor{color:var(--dourado); font-weight:800; font-size:19px}
+  .resumo .cat{font-size:12px; background:var(--dourado); color:#111; font-weight:800;
+        border-radius:6px; padding:2px 7px; margin-left:6px; vertical-align:middle}
+
+  /* Botões */
+  .btn{display:block; width:100%; border:none; border-radius:12px; cursor:pointer;
+       padding:16px; font-size:17px; font-weight:800; margin-top:14px}
+  .btn-wa{background:#22b358; color:#fff}
+  .btn-ouro{background:var(--dourado); color:#111}
+  .btn-fantasma{background:transparent; color:var(--dourado); border:1px solid var(--dourado2)}
+  .btn:disabled{opacity:.55; cursor:wait}
+  .link{background:none; border:none; color:var(--dourado); cursor:pointer;
+        font-size:14px; text-decoration:underline; padding:4px}
+
+  .alerta{display:none; border-radius:10px; padding:12px 14px; margin-top:14px;
+        font-size:15px; line-height:1.5}
+  .alerta.erro{display:block; background:#3a1414; border:1px solid var(--erro); color:#ffd7d7}
+  .alerta.ok{display:block; background:#14301a; border:1px solid var(--ok); color:#d9f5de}
+  .alerta.config{display:block; background:#2e2708; border:1px solid var(--dourado2); color:var(--texto)}
+
+  footer{text-align:center; color:var(--suave); font-size:13px; margin-top:26px; line-height:1.7}
+  footer a{color:var(--dourado)}
+  .escondido{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">✂️</div>
+    <h1 id="nomeBarbearia">Barbearia Vencedor</h1>
+    <div class="sub" id="endereco">Barra Velha · Ilhabela · SP</div>
+    <div class="sub" id="horarioInfo"></div>
+  </header>
+
+  <div id="avisoConfig" class="alerta config escondido">
+    ⚙️ Página em configuração: falta colar a chave pública do banco no arquivo
+    <b>config.js</b>. O agendamento ainda não está ativo.
+  </div>
+
+  <!-- Publicidade -->
+  <section id="sliderSec">
+    <div class="slider" id="slider"></div>
+    <div class="dots" id="sliderDots"></div>
+  </section>
+
+  <!-- Etapa 1: serviço -->
+  <section class="card" id="secServico">
+    <h2>1 · Escolha o serviço</h2>
+    <p class="dica">Toque no serviço que você quer fazer.</p>
+    <div class="servicos" id="listaServicos">
+      <p class="dica">Carregando serviços…</p>
+    </div>
+  </section>
+
+  <!-- Etapa 2: dia -->
+  <section class="card bloqueado" id="secDia">
+    <h2>2 · Escolha o dia</h2>
+    <p class="dica">Domingos e dias fechados ficam riscados.</p>
+    <div class="dias" id="listaDias"></div>
+  </section>
+
+  <!-- Etapa 3: hora -->
+  <section class="card bloqueado" id="secHora">
+    <h2>3 · Escolha a hora</h2>
+    <p class="dica">Horário já ocupado fica riscado.</p>
+    <div id="listaHoras"><p class="dica">Escolha o dia primeiro.</p></div>
+    <div class="aviso-exclusivo" id="avisoExclusivo">
+      ⭐ <b>Horário exclusivo (20h–23h):</b> esse horário depende da
+      <b>autorização do Everton</b>. Seu pedido fica registrado e ele confirma
+      com você pelo WhatsApp.
+    </div>
+  </section>
+
+  <!-- Etapa 4: dados + confirmação -->
+  <section class="card bloqueado" id="secDados">
+    <h2>4 · Seus dados e confirmação</h2>
+    <div id="boasVindas" class="escondido">
+      <p class="dica" style="font-size:15px">👋 Que bom te ver de novo, <b id="nomeSalvo"></b>!
+      Vou usar seu nome e WhatsApp salvos. <button class="link" id="btnTrocarDados" type="button">Trocar dados</button></p>
+    </div>
+    <div id="formDados">
+      <label for="inpNome">Seu nome</label>
+      <input id="inpNome" type="text" autocomplete="name" placeholder="Ex.: Carlos Silva">
+      <label for="inpFone">Seu WhatsApp (com DDD)</label>
+      <input id="inpFone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ex.: 12 99999-9999">
+    </div>
+    <div class="resumo escondido" id="resumo"></div>
+    <div class="alerta" id="alerta"></div>
+    <button class="btn btn-fantasma escondido" id="btnOuvir" type="button">🔊 Ouvir o resumo</button>
+    <button class="btn btn-wa" id="btnConfirmar" type="button" disabled>
+      ✅ Confirmar e abrir o WhatsApp
+    </button>
+    <p class="dica" style="margin-top:10px">Ao confirmar, seu horário fica registrado
+    na barbearia e o WhatsApp abre com a mensagem pronta — é só enviar.</p>
+  </section>
+
+  <!-- Cadastro de anunciante -->
+  <section class="card escondido" id="secAnunciante">
+    <h2>📣 Anuncie na nossa página</h2>
+    <p class="dica">Seu comércio aparece no topo da página de agendamento.
+    Preencha e a gente combina o pagamento (Pix) pelo WhatsApp.</p>
+    <label for="anComercio">Nome do comércio *</label>
+    <input id="anComercio" type="text" placeholder="Ex.: Padaria do Bairro">
+    <label for="anContato">Seu nome (contato)</label>
+    <input id="anContato" type="text" placeholder="Ex.: Maria">
+    <label for="anCelular">Seu celular / WhatsApp *</label>
+    <input id="anCelular" type="tel" inputmode="tel" placeholder="Ex.: 12 99999-9999">
+    <label for="anPlano">Plano</label>
+    <select id="anPlano"></select>
+    <div class="alerta" id="alertaAnunciante"></div>
+    <button class="btn btn-ouro" id="btnAnunciar" type="button">Enviar cadastro e falar no WhatsApp</button>
+    <button class="btn btn-fantasma" id="btnFecharAnunciante" type="button">Voltar</button>
+  </section>
+
+  <footer>
+    <div id="rodapeEndereco"></div>
+    <div><a href="#" id="linkAnunciar">📣 Anuncie aqui</a> ·
+         <a href="painel.html">🔐 Painel do dono</a></div>
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ============================================================
+// Barbearia Vencedor — página pública do cliente
+// Lê serviços/configurações do Supabase, grava o agendamento
+// no banco e SÓ DEPOIS abre o WhatsApp da barbearia.
+// ============================================================
+const CFG = window.BARBEARIA_CONFIG || {};
+const sb = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
+  : null;
+if (!sb) document.getElementById('avisoConfig').classList.remove('escondido');
+
+// ---------- estado ----------
+let config = {};          // configurações públicas (chave -> valor)
+let servicos = [];
+let diasFechados = new Set();
+let agendasEspeciais = [];
+let sel = { servico:null, data:null, hora:null, exclusivo:false,
+            preco:null, categoria:null };
+let clienteSalvo = null;
+try { clienteSalvo = JSON.parse(localStorage.getItem('bv_cliente') || 'null'); } catch(e){}
+
+// ---------- utilidades ----------
+const $ = id => document.getElementById(id);
+const BRL = c => (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho',
+               'agosto','setembro','outubro','novembro','dezembro'];
+const SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira',
+                'quinta-feira','sexta-feira','sábado'];
+const SEMANA_CURTA = ['dom','seg','ter','qua','qui','sex','sáb'];
+
+function dataStrLocal(d){ // Date -> "AAAA-MM-DD" no fuso local
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function dataDeStr(s){ return new Date(s+'T12:00:00'); } // meio-dia evita virar o dia
+function diaExtenso(s){
+  const d = dataDeStr(s);
+  return SEMANA[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()];
+}
+function normalizaFone(bruto){
+  let d = String(bruto||'').replace(/\D/g,'');
+  if (d.length === 10 || d.length === 11) d = '55'+d;          // DDD + número
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) return d;
+  return null; // inválido
+}
+function mostraAlerta(el, tipo, texto){
+  el.className = 'alerta '+tipo; el.innerHTML = texto;
+}
+function limpaAlerta(el){ el.className = 'alerta'; el.innerHTML=''; }
+
+// ---------- regras de horário de um dia ----------
+function regrasDoDia(dataStr){
+  const padrao = config.horario_padrao || {abre:'08:00', fecha:'19:00', dias_fechados_semana:[0]};
+  const d = dataDeStr(dataStr);
+  let abre = padrao.abre, fecha = padrao.fecha;
+  let exclusivoPausado = false, temporario = false;
+
+  const temp = config.periodo_temporario;
+  if (temp && dataStr >= temp.inicio && dataStr <= temp.fim){
+    abre = temp.abre; fecha = temp.fecha; temporario = true;
+    if (temp.exclusivo_pausado) exclusivoPausado = true;
+  }
+  (config.fechamento_antecipado || []).forEach(f => {
+    if (f.data === dataStr) fecha = f.fecha; // fecha mais cedo neste dia
+  });
+  const fechadoSemana = (padrao.dias_fechados_semana || []).includes(d.getDay());
+  const fechado = diasFechados.has(dataStr) || fechadoSemana;
+  const especial = agendasEspeciais.some(a => dataStr >= a.data_inicio && dataStr <= a.data_fim);
+  return { abre, fecha, fechado, exclusivoPausado, temporario, especial };
+}
+function horasEntre(inicio, fim){ // ["08:00","09:00",...] de hora em hora
+  const out = [];
+  let h = parseInt(inicio.split(':')[0],10);
+  const hf = parseInt(fim.split(':')[0],10);
+  while (h < hf){ out.push(String(h).padStart(2,'0')+':00'); h++; }
+  return out;
+}
+
+// ---------- carregamento inicial ----------
+async function carregar(){
+  if (!sb) return;
+  const [c, s, f, a, an] = await Promise.all([
+    sb.from('configuracoes').select('chave,valor').eq('publica', true),
+    sb.from('servicos').select('*').eq('ativo', true).order('ordem'),
+    sb.from('dias_fechados').select('data'),
+    sb.from('agendas_especiais').select('*').eq('ativo', true),
+    sb.from('anunciantes_publicos').select('*')
+  ]);
+  (c.data || []).forEach(r => config[r.chave] = r.valor);
+  servicos = s.data || [];
+  diasFechados = new Set((f.data || []).map(r => r.data));
+  agendasEspeciais = a.data || [];
+
+  if (config.nome_barbearia) $('nomeBarbearia').textContent = config.nome_barbearia;
+  if (config.endereco){
+    $('endereco').textContent = config.endereco;
+    $('rodapeEndereco').textContent = '📍 '+config.endereco;
+  }
+  const hp = config.horario_padrao || {};
+  $('horarioInfo').innerHTML = 'Seg a sáb, das <b>'+(hp.abre||'08:00')+
+    '</b> às <b>'+(hp.fecha||'19:00')+'</b> · Domingo fechado';
+
+  montarServicos();
+  montarDias();
+  montarSlider(an.data || []);
+  montarPlanos();
+  prepararClienteSalvo();
+}
+
+// ---------- etapa 1: serviços ----------
+function montarServicos(){
+  const box = $('listaServicos'); box.innerHTML = '';
+  if (!servicos.length){ box.innerHTML = '<p class="dica">Nenhum serviço disponível no momento.</p>'; return; }
+  servicos.forEach(sv => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'serv';
+    b.innerHTML =
+      (sv.foto_url ? '<img src="'+sv.foto_url+'" alt="">'
+                   : '<div class="semfoto">✂️</div>') +
+      '<div class="info"><div class="nome">'+sv.nome+'</div>' +
+      '<div class="preco">'+BRL(sv.preco_centavos)+'</div>' +
+      '<div class="dur">⏱ '+sv.duracao_min+' min</div></div>';
+    b.onclick = () => {
+      sel.servico = sv; sel.hora = null; sel.preco = null;
+      document.querySelectorAll('.serv').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
+      $('secDia').classList.remove('bloqueado');
+      if (sel.data) montarHoras();
+      atualizarResumo();
+      $('secDia').scrollIntoView({behavior:'smooth', block:'start'});
+    };
+    box.appendChild(b);
+  });
+}
+
+// ---------- etapa 2: dias (próximos 31 dias) ----------
+function montarDias(){
+  const box = $('listaDias'); box.innerHTML = '';
+  const hoje = new Date();
+  for (let i = 0; i < 31; i++){
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()+i);
+    const ds = dataStrLocal(d);
+    const r = regrasDoDia(ds);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dia' + (r.fechado ? ' off' : '');
+    b.innerHTML = '<span class="sem">'+SEMANA_CURTA[d.getDay()]+'</span>' +
+      '<div class="num">'+d.getDate()+'</div>' +
+      '<span class="mes">'+MESES[d.getMonth()].slice(0,3)+'</span>' +
+      (r.especial ? '<span class="tag">especial</span>' : '');
+    if (!r.fechado){
+      b.onclick = () => {
+        sel.data = ds; sel.hora = null; sel.preco = null;
+        document.querySelectorAll('.dia').forEach(x => x.classList.remove('sel'));
+        b.classList.add('sel');
+        $('secHora').classList.remove('bloqueado');
+        montarHoras();
+        atualizarResumo();
+        $('secHora').scrollIntoView({behavior:'smooth', block:'start'});
+      };
+    }
+    box.appendChild(b);
+  }
+}
+
+// ---------- etapa 3: horários ----------
+async function montarHoras(){
+  const box = $('listaHoras');
+  box.innerHTML = '<p class="dica">Conferindo horários livres…</p>';
+  $('avisoExclusivo').style.display = 'none';
+  if (!sel.data) return;
+  const r = regrasDoDia(sel.data);
+  const ocup = new Set();
+  const { data } = await sb.rpc('horarios_ocupados', { p_data: sel.data });
+  (data || []).forEach(o => ocup.add(String(o.hora).slice(0,5)));
+
+  const agora = new Date();
+  const ehHoje = sel.data === dataStrLocal(agora);
+  const horaAtual = agora.getHours();
+
+  function botaoHora(h, exclusivo){
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = h;
+    const passado = ehHoje && parseInt(h.split(':')[0],10) <= horaAtual;
+    b.className = 'hora' + ((ocup.has(h) || passado) ? ' off' : '');
+    if (!ocup.has(h) && !passado){
+      b.onclick = () => escolherHora(h, exclusivo, b);
+    }
+    return b;
+  }
+
+  box.innerHTML = '';
+  const tituloN = document.createElement('div');
+  tituloN.className = 'grupo-titulo';
+  tituloN.textContent = 'Horário normal · '+r.abre+' às '+r.fecha;
+  box.appendChild(tituloN);
+  const divN = document.createElement('div'); divN.className = 'horas';
+  horasEntre(r.abre, r.fecha).forEach(h => divN.appendChild(botaoHora(h, false)));
+  box.appendChild(divN);
+
+  const ex = config.exclusivo || {inicio:'20:00', fim:'23:00'};
+  if (!r.exclusivoPausado){
+    const tituloE = document.createElement('div');
+    tituloE.className = 'grupo-titulo';
+    tituloE.textContent = '⭐ Exclusivo · '+ex.inicio+' às '+ex.fim+' (com autorização)';
+    box.appendChild(tituloE);
+    const divE = document.createElement('div'); divE.className = 'horas';
+    horasEntre(ex.inicio, ex.fim).forEach(h => divE.appendChild(botaoHora(h, true)));
+    box.appendChild(divE);
+  }
+}
+
+async function escolherHora(h, exclusivo, botao){
+  sel.hora = h; sel.exclusivo = exclusivo;
+  document.querySelectorAll('.hora').forEach(x => x.classList.remove('sel'));
+  botao.classList.add('sel');
+  $('avisoExclusivo').style.display = exclusivo ? 'block' : 'none';
+  $('secDados').classList.remove('bloqueado');
+  await calcularPrecoSel();
+  atualizarResumo();
+  falarResumo();
+  $('secDados').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+async function calcularPrecoSel(){
+  sel.preco = null; sel.categoria = null;
+  if (!sel.servico || !sel.data || !sel.hora) return;
+  const { data, error } = await sb.rpc('calcular_preco', {
+    p_servico_id: sel.servico.id, p_data: sel.data, p_hora: sel.hora
+  });
+  if (!error && data){ sel.preco = data.preco_centavos; sel.categoria = data.categoria; }
+}
+
+// ---------- etapa 4: cliente salvo, resumo e voz ----------
+function prepararClienteSalvo(){
+  if (clienteSalvo && clienteSalvo.nome && clienteSalvo.telefone){
+    $('inpNome').value = clienteSalvo.nome;
+    $('inpFone').value = clienteSalvo.telefone;
+    $('nomeSalvo').textContent = clienteSalvo.nome.split(' ')[0];
+    $('boasVindas').classList.remove('escondido');
+    $('formDados').classList.add('escondido'); // pula a etapa de digitar de novo
+  }
+}
+$('btnTrocarDados').onclick = () => {
+  $('formDados').classList.remove('escondido');
+  $('boasVindas').classList.add('escondido');
+};
+
+function textoResumo(){
+  if (!sel.servico || !sel.data || !sel.hora) return '';
+  return sel.servico.nome+', '+diaExtenso(sel.data)+' às '+sel.hora+' horas';
+}
+function atualizarResumo(){
+  const box = $('resumo');
+  if (!sel.servico || !sel.data || !sel.hora){ box.classList.add('escondido'); $('btnConfirmar').disabled = true; return; }
+  const catNome = {normal:'Normal', exclusivo:'Exclusivo ⭐', especial:'Especial 🎄'}[sel.categoria] || '';
+  box.innerHTML = '✂️ <b>'+sel.servico.nome+'</b><br>📅 '+diaExtenso(sel.data)+
+    '<br>🕐 '+sel.hora +
+    (sel.preco != null
+      ? '<br><span class="valor">'+BRL(sel.preco)+'</span><span class="cat">'+catNome+'</span>'
+      : '<br><span class="dica">Calculando o valor…</span>');
+  box.classList.remove('escondido');
+  $('btnOuvir').classList.remove('escondido');
+  $('btnConfirmar').disabled = false;
+}
+function falarResumo(){
+  const t = textoResumo();
+  if (!t || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'pt-BR';
+    const voz = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('pt'));
+    if (voz) u.voice = voz;
+    speechSynthesis.speak(u);
+  } catch(e){ /* aparelho sem voz: segue sem falar */ }
+}
+$('btnOuvir').onclick = falarResumo;
+
+// ---------- confirmação: grava no banco e SÓ DEPOIS abre o WhatsApp ----------
+$('btnConfirmar').onclick = async () => {
+  const alerta = $('alerta'); limpaAlerta(alerta);
+  const nome = $('inpNome').value.trim();
+  const fone = normalizaFone($('inpFone').value);
+  if (!sel.servico || !sel.data || !sel.hora){
+    mostraAlerta(alerta, 'erro', 'Escolha o serviço, o dia e a hora antes de confirmar.'); return;
+  }
+  if (nome.length < 2){ mostraAlerta(alerta, 'erro', 'Digite seu nome para confirmar.'); return; }
+  if (!fone){ mostraAlerta(alerta, 'erro', 'Digite seu WhatsApp com DDD (ex.: 12 99999-9999).'); return; }
+
+  const btn = $('btnConfirmar');
+  btn.disabled = true; btn.textContent = '⏳ Registrando seu horário…';
+  try {
+    await calcularPrecoSel(); // preço fresco, direto do banco
+    if (sel.preco == null) throw new Error('preco');
+
+    const { error } = await sb.from('agendamentos').insert({
+      cliente_nome: nome,
+      cliente_telefone: fone,
+      servico_id: sel.servico.id,
+      servico_nome: sel.servico.nome,
+      data: sel.data,
+      hora: sel.hora,
+      preco_centavos: sel.preco,
+      categoria_preco: sel.categoria || 'normal',
+      origem: 'pagina',
+      status: 'agendado',
+      observacao: sel.exclusivo ? 'Horário exclusivo — aguarda autorização do Everton' : null
+    });
+    if (error) throw error;
+
+    // guarda nome/telefone no aparelho para a próxima vez
+    localStorage.setItem('bv_cliente', JSON.stringify({ nome, telefone: fone }));
+
+    mostraAlerta(alerta, 'ok', '✅ Horário registrado! Abrindo o WhatsApp para você confirmar com a barbearia…');
+    const msg =
+      'Olá! Sou '+nome+'. Quero agendar:\n'+
+      '✂️ '+sel.servico.nome+'\n'+
+      '📅 '+diaExtenso(sel.data)+'\n'+
+      '🕐 '+sel.hora+'\n'+
+      '💰 '+BRL(sel.preco)+
+      (sel.exclusivo ? '\n⭐ Horário exclusivo — aguardo sua autorização.' : '');
+    const whats = config.whatsapp || '5512991941475';
+    setTimeout(() => {
+      window.open('https://wa.me/'+whats+'?text='+encodeURIComponent(msg), '_blank');
+    }, 600);
+  } catch(e) {
+    // Se a gravação falhar, NÃO abre o WhatsApp: assim não existe
+    // agendamento que o painel do dono não tenha visto.
+    mostraAlerta(alerta, 'erro',
+      '⚠️ Não consegui registrar seu horário agora (pode ser a internet). '+
+      'Confira a conexão e toque em confirmar de novo.');
+    btn.disabled = false;
+  }
+  btn.textContent = '✅ Confirmar e abrir o WhatsApp';
+  if (sel.preco != null) btn.disabled = false;
+};
+
+// ---------- slider de publicidade ----------
+let slideAtual = 0, slideTimer = null;
+function montarSlider(anunciantes){
+  const sec = $('sliderSec'), box = $('slider'), dots = $('sliderDots');
+  box.innerHTML = ''; dots.innerHTML = '';
+  const slides = [];
+
+  anunciantes.forEach(a => {
+    const div = document.createElement('div'); div.className = 'slide';
+    let midia = '';
+    if (a.foto_url) midia += '<img src="'+a.foto_url+'" alt="">';
+    (a.videos || []).forEach(v => {
+      const url = typeof v === 'string' ? v : (v && v.url);
+      if (!url) return;
+      midia += /\.(mp4|webm)(\?|$)/i.test(url)
+        ? '<video src="'+url+'" autoplay muted loop playsinline></video>'
+        : '<img src="'+url+'" alt="">';
+    });
+    div.innerHTML = midia + '<div class="nome">'+a.nome_comercio+'</div>';
+    slides.push(div); box.appendChild(div);
+  });
+
+  // último slide: convite para anunciar
+  const cta = document.createElement('div');
+  cta.className = 'slide cta';
+  cta.innerHTML = '<div class="nome">📣 Seu comércio aqui</div>'+
+    '<p>Anuncie nesta página e seja visto por todos os clientes da barbearia.</p>';
+  const b = document.createElement('button');
+  b.className = 'btn btn-ouro'; b.type = 'button'; b.textContent = 'Quero anunciar';
+  b.onclick = abrirAnunciante;
+  cta.appendChild(b);
+  slides.push(cta); box.appendChild(cta);
+
+  if (!slides.length) return;
+  sec.style.display = 'block';
+  slides.forEach((s, i) => {
+    const d = document.createElement('span');
+    d.className = 'dot'; d.onclick = () => mostrarSlide(i);
+    dots.appendChild(d);
+  });
+  mostrarSlide(0);
+  clearInterval(slideTimer);
+  slideTimer = setInterval(() => mostrarSlide((slideAtual+1) % slides.length), 5000);
+}
+function mostrarSlide(i){
+  slideAtual = i;
+  document.querySelectorAll('#slider .slide').forEach((s, j) => s.classList.toggle('ativa', j === i));
+  document.querySelectorAll('#sliderDots .dot').forEach((d, j) => d.classList.toggle('ativa', j === i));
+}
+
+// ---------- cadastro de anunciante ----------
+function montarPlanos(){
+  const selPlano = $('anPlano'); selPlano.innerHTML = '';
+  (config.planos_publicidade || []).forEach(p => {
+    const o = document.createElement('option');
+    o.value = p.plano; o.dataset.preco = p.preco_centavos;
+    o.textContent = p.nome+' — '+BRL(p.preco_centavos)+'/mês';
+    selPlano.appendChild(o);
+  });
+}
+function abrirAnunciante(){
+  $('secAnunciante').classList.remove('escondido');
+  $('secAnunciante').scrollIntoView({behavior:'smooth'});
+}
+$('linkAnunciar').onclick = e => { e.preventDefault(); abrirAnunciante(); };
+$('btnFecharAnunciante').onclick = () => $('secAnunciante').classList.add('escondido');
+
+$('btnAnunciar').onclick = async () => {
+  const alerta = $('alertaAnunciante'); limpaAlerta(alerta);
+  const comercio = $('anComercio').value.trim();
+  const contato = $('anContato').value.trim();
+  const celular = normalizaFone($('anCelular').value);
+  const opt = $('anPlano').selectedOptions[0];
+  if (comercio.length < 2){ mostraAlerta(alerta, 'erro', 'Digite o nome do comércio.'); return; }
+  if (!celular){ mostraAlerta(alerta, 'erro', 'Digite seu celular com DDD.'); return; }
+  if (!opt){ mostraAlerta(alerta, 'erro', 'Escolha um plano.'); return; }
+
+  const btn = $('btnAnunciar'); btn.disabled = true; btn.textContent = '⏳ Enviando…';
+  try {
+    const { error } = await sb.from('anunciantes').insert({
+      nome_comercio: comercio,
+      contato_nome: contato || null,
+      celular: celular,
+      plano: opt.value,
+      preco_centavos: parseInt(opt.dataset.preco, 10),
+      status: 'pendente'
+    });
+    if (error) throw error;
+    mostraAlerta(alerta, 'ok', '✅ Cadastro enviado! Abrindo o WhatsApp: o Everton te passa a chave Pix e combina os detalhes.');
+    const msg = 'Olá! Quero anunciar na página da Barbearia Vencedor.\n'+
+      '🏪 Comércio: '+comercio+'\n'+
+      (contato ? '👤 Contato: '+contato+'\n' : '')+
+      '📦 Plano: '+opt.textContent+'\n'+
+      'Podem me passar a chave Pix?';
+    const whats = config.whatsapp || '5512991941475';
+    setTimeout(() => window.open('https://wa.me/'+whats+'?text='+encodeURIComponent(msg), '_blank'), 600);
+  } catch(e) {
+    mostraAlerta(alerta, 'erro', '⚠️ Não consegui enviar agora. Confira a internet e tente de novo.');
+  }
+  btn.disabled = false; btn.textContent = 'Enviar cadastro e falar no WhatsApp';
+};
+
+carregar();
+</script>
+</body>
+</html>

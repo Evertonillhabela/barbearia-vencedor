@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Dono — Barbearia Vencedor</title>
+<style>
+  :root{
+    --preto:#0d0d0d; --cartao:#1a1a1a; --cartao2:#222;
+    --dourado:#d4af37; --dourado2:#b8912a;
+    --texto:#f5f0e1; --suave:#b8b2a3; --erro:#ff7b7b; --ok:#7bd88a;
+    --raio:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--preto); color:var(--texto)}
+  .wrap{max-width:720px; margin:0 auto; padding:0 14px 46px}
+  h1{font-size:22px; color:var(--dourado); margin:0}
+  h2{font-size:18px; color:var(--dourado); margin:4px 0 10px}
+  .suave{color:var(--suave); font-size:13px}
+  .card{background:var(--cartao); border:1px solid #2c2c2c; border-radius:var(--raio);
+        padding:16px; margin-top:16px}
+  label{display:block; font-size:14px; margin:12px 0 5px; color:var(--suave)}
+  input,select{width:100%; padding:12px; border-radius:10px; border:1px solid #3a3a3a;
+        background:#111; color:var(--texto); font-size:16px}
+  .btn{border:none; border-radius:10px; cursor:pointer; padding:12px 16px;
+       font-size:15px; font-weight:800}
+  .btn-ouro{background:var(--dourado); color:#111}
+  .btn-wa{background:#22b358; color:#fff}
+  .btn-fantasma{background:transparent; color:var(--dourado); border:1px solid var(--dourado2)}
+  .btn-perigo{background:transparent; color:var(--erro); border:1px solid #6b2b2b}
+  .btn:disabled{opacity:.55; cursor:wait}
+  .btn-mini{padding:8px 11px; font-size:13px; border-radius:8px}
+  .alerta{display:none; border-radius:10px; padding:12px 14px; margin-top:12px; font-size:15px; line-height:1.5}
+  .alerta.erro{display:block; background:#3a1414; border:1px solid var(--erro); color:#ffd7d7}
+  .alerta.ok{display:block; background:#14301a; border:1px solid var(--ok); color:#d9f5de}
+  .alerta.config{display:block; background:#2e2708; border:1px solid var(--dourado2)}
+  .escondido{display:none !important}
+
+  /* Topo logado */
+  .topo{display:flex; align-items:center; justify-content:space-between; gap:10px;
+        padding:18px 2px 0; flex-wrap:wrap}
+  .topo .acoes{display:flex; gap:8px; flex-wrap:wrap}
+
+  /* Abas */
+  .abas{display:flex; gap:6px; overflow-x:auto; margin-top:16px; padding-bottom:4px}
+  .aba{flex:0 0 auto; border:1px solid #3a3a3a; background:var(--cartao2); color:var(--texto);
+       border-radius:999px; padding:10px 15px; font-size:14px; font-weight:700; cursor:pointer}
+  .aba.ativa{background:var(--dourado); color:#111; border-color:var(--dourado)}
+
+  /* Totais */
+  .totais{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px}
+  .total{background:var(--cartao); border:1px solid #2c2c2c; border-radius:var(--raio); padding:14px}
+  .total .rot{font-size:12px; color:var(--suave); text-transform:uppercase; letter-spacing:.5px}
+  .total .val{font-size:24px; font-weight:800; color:var(--dourado); margin-top:2px}
+  .total .det{font-size:13px; color:var(--suave)}
+
+  /* Agendamentos */
+  .ag{border:1px solid #333; border-radius:12px; padding:12px 14px; margin-top:10px; background:var(--cartao2)}
+  .ag .linha1{display:flex; justify-content:space-between; gap:8px; align-items:baseline}
+  .ag .hora{font-size:19px; font-weight:800; color:var(--dourado)}
+  .ag .nome{font-weight:700; font-size:16px}
+  .ag .det{color:var(--suave); font-size:14px; line-height:1.55; margin-top:2px}
+  .ag .botoes{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .selo{font-size:11px; font-weight:800; border-radius:6px; padding:2px 7px; white-space:nowrap}
+  .selo-pagina{background:#274b73; color:#cfe6ff}
+  .selo-painel{background:#3a3a3a; color:#ddd}
+  .selo-cat{background:var(--dourado); color:#111}
+  .selo-st-agendado{background:#5a4a12; color:#ffe98a}
+  .selo-st-confirmado{background:#14532d; color:#bbf7d0}
+  .selo-st-concluido{background:#1e3a5f; color:#bfdbfe}
+  .selo-st-cancelado{background:#5f1d1d; color:#fecaca}
+  .selo-st-faltou{background:#4a2c12; color:#fed7aa}
+
+  /* Clientes / tabelas simples */
+  .item{border:1px solid #333; border-radius:12px; padding:12px 14px; margin-top:10px;
+        background:var(--cartao2); display:flex; justify-content:space-between; gap:10px;
+        align-items:center; flex-wrap:wrap}
+  .item .quem{font-weight:700}
+  .item .fone{color:var(--suave); font-size:14px}
+  .grade2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  @media (max-width:520px){ .grade2{grid-template-columns:1fr} }
+
+  /* Barrinha de alerta de agendamento novo */
+  #bannerNovo{position:fixed; top:0; left:0; right:0; z-index:99; display:none;
+    background:var(--dourado); color:#111; padding:14px 16px; font-weight:700;
+    box-shadow:0 4px 18px rgba(0,0,0,.5); cursor:pointer; line-height:1.45}
+  #bannerNovo small{display:block; font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="bannerNovo" title="Toque para fechar"></div>
+
+<div class="wrap">
+
+  <!-- ======== LOGIN ======== -->
+  <section id="telaLogin">
+    <div style="text-align:center; padding:34px 0 4px">
+      <div style="font-size:42px">✂️</div>
+      <h1>Painel do Dono</h1>
+      <p class="suave">Barbearia Vencedor · área só do Everton</p>
+    </div>
+    <div id="avisoConfig" class="alerta config escondido">
+      ⚙️ Falta colar a chave pública do banco no arquivo <b>config.js</b>.
+    </div>
+    <div class="card">
+      <label for="loginEmail">E-mail</label>
+      <input id="loginEmail" type="email" autocomplete="username" placeholder="seu e-mail de dono">
+      <label for="loginSenha">Senha</label>
+      <input id="loginSenha" type="password" autocomplete="current-password" placeholder="sua senha">
+      <div class="alerta" id="alertaLogin"></div>
+      <button class="btn btn-ouro" id="btnEntrar" style="width:100%; margin-top:14px">Entrar</button>
+      <p class="suave" style="margin-top:12px">Sem login, nada da agenda nem dos clientes aparece.
+      <a href="index.html" style="color:var(--dourado)">Voltar para a página do cliente</a></p>
+    </div>
+  </section>
+
+  <!-- ======== PAINEL (só depois do login) ======== -->
+  <section id="telaPainel" class="escondido">
+    <div class="topo">
+      <div>
+        <h1>✂️ Painel do Dono</h1>
+        <div class="suave" id="usuarioLogado"></div>
+      </div>
+      <div class="acoes">
+        <button class="btn btn-fantasma btn-mini" id="btnSom" type="button">🔔 Ativar alerta sonoro</button>
+        <button class="btn btn-fantasma btn-mini" id="btnSair" type="button">Sair</button>
+      </div>
+    </div>
+
+    <div class="totais">
+      <div class="total"><div class="rot">Hoje</div><div class="val" id="totalDia">R$ 0,00</div><div class="det" id="totalDiaDet"></div></div>
+      <div class="total"><div class="rot">Este mês</div><div class="val" id="totalMes">R$ 0,00</div><div class="det" id="totalMesDet"></div></div>
+    </div>
+
+    <nav class="abas" id="abas">
+      <button class="aba ativa" data-aba="agenda" type="button">📅 Agenda</button>
+      <button class="aba" data-aba="novo" type="button">➕ Novo agendamento</button>
+      <button class="aba" data-aba="clientes" type="button">👥 Clientes</button>
+      <button class="aba" data-aba="servicos" type="button">✂️ Serviços e preços</button>
+      <button class="aba" data-aba="anunciantes" type="button">📣 Anunciantes</button>
+      <button class="aba" data-aba="config" type="button">⚙️ Configurações</button>
+    </nav>
+
+    <!-- Agenda -->
+    <div class="card" data-pagina="agenda">
+      <h2>Agenda do dia</h2>
+      <input type="date" id="dataAgenda">
+      <div id="listaAgenda"><p class="suave">Carregando…</p></div>
+      <h2 style="margin-top:22px">Próximos agendamentos</h2>
+      <div id="listaProximos"><p class="suave">Carregando…</p></div>
+    </div>
+
+    <!-- Novo agendamento manual -->
+    <div class="card escondido" data-pagina="novo">
+      <h2>Lançar agendamento (manual)</h2>
+      <label for="nvServico">Serviço</label>
+      <select id="nvServico"></select>
+      <div class="grade2">
+        <div><label for="nvData">Dia</label><input type="date" id="nvData"></div>
+        <div><label for="nvHora">Hora</label><select id="nvHora"></select></div>
+      </div>
+      <label for="nvNome">Nome do cliente</label>
+      <input id="nvNome" type="text" placeholder="Ex.: Carlos Silva">
+      <label for="nvFone">WhatsApp do cliente (com DDD)</label>
+      <input id="nvFone" type="tel" inputmode="tel" placeholder="Ex.: 12 99999-9999">
+      <label for="nvObs">Observação (opcional)</label>
+      <input id="nvObs" type="text" placeholder="Ex.: cliente pediu encaixe">
+      <div class="resumoPreco" id="nvPreco" style="margin-top:12px; font-size:16px"></div>
+      <div class="alerta" id="alertaNovo"></div>
+      <button class="btn btn-ouro" id="btnSalvarNovo" style="width:100%; margin-top:14px">Salvar agendamento</button>
+    </div>
+
+    <!-- Clientes -->
+    <div class="card escondido" data-pagina="clientes">
+      <h2>Clientes</h2>
+      <input id="buscaCliente" type="search" placeholder="🔎 Buscar por nome ou telefone…">
+      <div id="listaClientes"><p class="suave">Carregando…</p></div>
+    </div>
+
+    <!-- Serviços -->
+    <div class="card escondido" data-pagina="servicos">
+      <h2>Serviços e preços</h2>
+      <p class="suave">Preços em reais. Deixe o preço exclusivo ou especial vazio
+      quando não tiver (vale o preço normal). Toque em salvar em cada serviço alterado.</p>
+      <div id="listaServicos"><p class="suave">Carregando…</p></div>
+    </div>
+
+    <!-- Anunciantes -->
+    <div class="card escondido" data-pagina="anunciantes">
+      <h2>Anunciantes do slider</h2>
+      <p class="suave">Cadastro novo entra como <b>pendente</b>: depois que o Pix cair,
+      mude para <b>ativo</b> e salve — aí aparece na página do cliente.</p>
+      <div id="listaAnunciantes"><p class="suave">Carregando…</p></div>
+    </div>
+
+    <!-- Configurações -->
+    <div class="card escondido" data-pagina="config">
+      <h2>Configurações</h2>
+      <label for="cfgNome">Nome da barbearia</label>
+      <input id="cfgNome" type="text">
+      <label for="cfgWhats">WhatsApp da barbearia (só números, com 55)</label>
+      <input id="cfgWhats" type="tel" placeholder="5512999999999">
+      <label for="cfgEndereco">Endereço</label>
+      <input id="cfgEndereco" type="text">
+      <label for="cfgPix">Chave Pix (para os anunciantes)</label>
+      <input id="cfgPix" type="text" placeholder="Cole sua chave Pix">
+      <div class="grade2">
+        <div><label for="cfgAbre">Abre às</label><input id="cfgAbre" type="time"></div>
+        <div><label for="cfgFecha">Fecha às</label><input id="cfgFecha" type="time"></div>
+      </div>
+      <div class="grade2">
+        <div><label for="cfgExIni">Exclusivo: começa</label><input id="cfgExIni" type="time"></div>
+        <div><label for="cfgExFim">Exclusivo: termina</label><input id="cfgExFim" type="time"></div>
+      </div>
+      <div class="alerta" id="alertaConfig"></div>
+      <button class="btn btn-ouro" id="btnSalvarConfig" style="width:100%; margin-top:14px">Salvar configurações</button>
+
+      <h2 style="margin-top:26px">Dias fechados</h2>
+      <p class="suave">Nestes dias a página do cliente não oferece agendamento.</p>
+      <div id="listaFechados"></div>
+      <div class="grade2">
+        <div><label for="novoFechadoData">Novo dia fechado</label><input type="date" id="novoFechadoData"></div>
+        <div><label for="novoFechadoMotivo">Motivo</label><input type="text" id="novoFechadoMotivo" placeholder="Ex.: Feriado"></div>
+      </div>
+      <button class="btn btn-fantasma" id="btnAddFechado" style="width:100%; margin-top:12px">Adicionar dia fechado</button>
+    </div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ============================================================
+// Barbearia Vencedor — Painel do Dono
+// Login pelo Supabase Auth. Sem login, nenhum dado privado é
+// buscado nem mostrado. Alerta de agendamento novo por
+// conferência a cada 20s (polling), com o painel ABERTO —
+// com o painel fechado, quem avisa é o WhatsApp do cliente.
+// ============================================================
+const CFG = window.BARBEARIA_CONFIG || {};
+const sb = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
+  : null;
+if (!sb) document.getElementById('avisoConfig').classList.remove('escondido');
+
+// ---------- utilidades ----------
+const $ = id => document.getElementById(id);
+const BRL = c => ((c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho',
+               'agosto','setembro','outubro','novembro','dezembro'];
+const SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira',
+                'quinta-feira','sexta-feira','sábado'];
+function dataStrLocal(d){
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function dataDeStr(s){ return new Date(s+'T12:00:00'); }
+function diaCurto(s){
+  const d = dataDeStr(s);
+  return SEMANA[d.getDay()].split('-')[0]+', '+d.getDate()+' de '+MESES[d.getMonth()];
+}
+function normalizaFone(bruto){
+  let d = String(bruto||'').replace(/\D/g,'');
+  if (d.length === 10 || d.length === 11) d = '55'+d;
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) return d;
+  return null;
+}
+function formataFone(f){
+  const d = String(f||'').replace(/\D/g,'');
+  if (d.length === 13) return '('+d.slice(2,4)+') '+d.slice(4,9)+'-'+d.slice(9);
+  if (d.length === 12) return '('+d.slice(2,4)+') '+d.slice(4,8)+'-'+d.slice(8);
+  return f;
+}
+function mostraAlerta(el, tipo, texto){ el.className = 'alerta '+tipo; el.innerHTML = texto; }
+function limpaAlerta(el){ el.className = 'alerta'; el.innerHTML=''; }
+const STATUS_NOME = {agendado:'Agendado', confirmado:'Confirmado', concluido:'Concluído',
+                     cancelado:'Cancelado', faltou:'Faltou'};
+const CAT_NOME = {normal:'Normal', exclusivo:'Exclusivo ⭐', especial:'Especial 🎄'};
+
+let sessao = null;
+let servicosPainel = [];
+let configPainel = {};   // TODAS as configurações (logado lê também as não públicas)
+let pollingTimer = null;
+let ultimoIdVisto = 0;   // maior id de agendamento já conhecido (para o alerta)
+
+// ---------- login / sessão ----------
+$('btnEntrar').onclick = async () => {
+  const alerta = $('alertaLogin'); limpaAlerta(alerta);
+  if (!sb){ mostraAlerta(alerta, 'erro', 'Falta configurar a chave do banco (config.js).'); return; }
+  const btn = $('btnEntrar'); btn.disabled = true; btn.textContent = 'Entrando…';
+  const { error } = await sb.auth.signInWithPassword({
+    email: $('loginEmail').value.trim(),
+    password: $('loginSenha').value
+  });
+  btn.disabled = false; btn.textContent = 'Entrar';
+  if (error) mostraAlerta(alerta, 'erro', 'Não consegui entrar. Confira o e-mail e a senha.');
+};
+$('btnSair').onclick = async () => { await sb.auth.signOut(); };
+
+if (sb){
+  sb.auth.onAuthStateChange(async (_ev, session) => {
+    sessao = session;
+    if (session){
+      $('telaLogin').classList.add('escondido');
+      $('telaPainel').classList.remove('escondido');
+      $('usuarioLogado').textContent = 'Logado como '+session.user.email;
+      await iniciarPainel();
+    } else {
+      pararPolling();
+      $('telaPainel').classList.add('escondido');
+      $('telaLogin').classList.remove('escondido');
+    }
+  });
+}
+
+async function iniciarPainel(){
+  $('dataAgenda').value = dataStrLocal(new Date());
+  $('nvData').value = dataStrLocal(new Date());
+  await carregarBase();
+  await Promise.all([carregarAgenda(), carregarProximos(), carregarTotais(),
+                     carregarClientes(), carregarAnunciantes(), preencherConfig()]);
+  await marcarUltimoId();
+  iniciarPolling();
+}
+
+async function carregarBase(){
+  const [s, c] = await Promise.all([
+    sb.from('servicos').select('*').order('ordem'),
+    sb.from('configuracoes').select('chave,valor,publica')
+  ]);
+  servicosPainel = s.data || [];
+  configPainel = {};
+  (c.data || []).forEach(r => configPainel[r.chave] = r);
+  montarServicosEdicao();
+  montarFormNovo();
+}
+
+// ---------- abas ----------
+document.querySelectorAll('#abas .aba').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#abas .aba').forEach(x => x.classList.remove('ativa'));
+    b.classList.add('ativa');
+    document.querySelectorAll('[data-pagina]').forEach(p =>
+      p.classList.toggle('escondido', p.dataset.pagina !== b.dataset.aba));
+  };
+});
+
+// ---------- agenda ----------
+$('dataAgenda').onchange = carregarAgenda;
+
+function cartaoAgendamento(a, mostrarData){
+  const div = document.createElement('div');
+  div.className = 'ag';
+  const seloOrigem = a.origem === 'pagina'
+    ? '<span class="selo selo-pagina">Página do cliente</span>'
+    : '<span class="selo selo-painel">Lançado no painel</span>';
+  div.innerHTML =
+    '<div class="linha1"><span class="hora">'+String(a.hora).slice(0,5)+'</span>'+
+    '<span><span class="selo selo-st-'+a.status+'">'+STATUS_NOME[a.status]+'</span></span></div>'+
+    '<div class="nome">'+a.cliente_nome+'</div>'+
+    '<div class="det">✂️ '+a.servico_nome+' · <b>'+BRL(a.preco_centavos)+'</b> '+
+    '<span class="selo selo-cat">'+(CAT_NOME[a.categoria_preco]||a.categoria_preco)+'</span><br>'+
+    (mostrarData ? '📅 '+diaCurto(a.data)+'<br>' : '')+
+    '📱 '+formataFone(a.cliente_telefone)+' '+seloOrigem+
+    (a.observacao ? '<br>📝 '+a.observacao : '')+'</div>';
+
+  const botoes = document.createElement('div'); botoes.className = 'botoes';
+  const wa = document.createElement('button');
+  wa.className = 'btn btn-wa btn-mini'; wa.textContent = 'WhatsApp';
+  wa.onclick = () => window.open('https://wa.me/'+a.cliente_telefone, '_blank');
+  botoes.appendChild(wa);
+  const acoes = [];
+  if (a.status === 'agendado') acoes.push(['confirmado','✔ Confirmar','btn-ouro']);
+  if (a.status === 'agendado' || a.status === 'confirmado'){
+    acoes.push(['concluido','✅ Concluir','btn-ouro'],
+               ['faltou','😕 Faltou','btn-fantasma'],
+               ['cancelado','✖ Cancelar','btn-perigo']);
+  }
+  acoes.forEach(([st, rotulo, classe]) => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-mini '+classe; b.textContent = rotulo;
+    b.onclick = () => mudarStatus(a.id, st);
+    botoes.appendChild(b);
+  });
+  div.appendChild(botoes);
+  return div;
+}
+
+async function mudarStatus(id, status){
+  const { error } = await sb.from('agendamentos').update({ status }).eq('id', id);
+  if (error){ alert('Não consegui salvar. Confira a internet e tente de novo.'); return; }
+  carregarAgenda(); carregarProximos(); carregarTotais();
+}
+
+async function carregarAgenda(){
+  const data = $('dataAgenda').value;
+  if (!data) return;
+  const { data: rows } = await sb.from('agendamentos')
+    .select('*').eq('data', data).order('hora');
+  const box = $('listaAgenda'); box.innerHTML = '';
+  const visiveis = (rows || []).filter(a => a.status !== 'cancelado');
+  if (!visiveis.length){ box.innerHTML = '<p class="suave">Nenhum agendamento neste dia.</p>'; return; }
+  visiveis.forEach(a => box.appendChild(cartaoAgendamento(a, false)));
+}
+
+async function carregarProximos(){
+  const hoje = dataStrLocal(new Date());
+  const { data: rows } = await sb.from('agendamentos')
+    .select('*').gte('data', hoje).in('status', ['agendado','confirmado'])
+    .order('data').order('hora').limit(30);
+  const box = $('listaProximos'); box.innerHTML = '';
+  if (!rows || !rows.length){ box.innerHTML = '<p class="suave">Nenhum agendamento futuro.</p>'; return; }
+  rows.forEach(a => box.appendChild(cartaoAgendamento(a, true)));
+}
+
+// ---------- relatórios simples (totais do dia e do mês) ----------
+async function carregarTotais(){
+  const hoje = new Date();
+  const hojeStr = dataStrLocal(hoje);
+  const iniMes = hojeStr.slice(0,8)+'01';
+  const fimMes = dataStrLocal(new Date(hoje.getFullYear(), hoje.getMonth()+1, 0));
+  const [dia, mes] = await Promise.all([
+    sb.from('agendamentos').select('preco_centavos')
+      .eq('data', hojeStr).in('status', ['confirmado','concluido']),
+    sb.from('agendamentos').select('preco_centavos')
+      .gte('data', iniMes).lte('data', fimMes).in('status', ['confirmado','concluido'])
+  ]);
+  const soma = rows => (rows || []).reduce((t, r) => t + (r.preco_centavos||0), 0);
+  $('totalDia').textContent = BRL(soma(dia.data));
+  $('totalDiaDet').textContent = (dia.data || []).length+' atendimento(s) confirmado(s)/concluído(s)';
+  $('totalMes').textContent = BRL(soma(mes.data));
+  $('totalMesDet').textContent = (mes.data || []).length+' atendimento(s) em '+MESES[hoje.getMonth()];
+}
+
+// ---------- alerta de agendamento novo (polling de 20s) ----------
+// Só funciona com o painel ABERTO. Com o painel fechado, quem
+// avisa o Everton é a mensagem de WhatsApp que o cliente envia.
+let audioCtx = null;
+$('btnSom').onclick = () => {
+  desbloquearAudio();
+  tocarToque();
+  falar('Alerta sonoro ativado.');
+  $('btnSom').textContent = '🔔 Alerta sonoro ativo';
+};
+function desbloquearAudio(){
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch(e){}
+}
+function tocarToque(){ // dois tons: agudo, depois mais agudo
+  if (!audioCtx) return;
+  try {
+    const t0 = audioCtx.currentTime;
+    [[880, 0, .18], [1318, .22, .3]].forEach(([freq, ini, dur]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(.0001, t0+ini);
+      g.gain.exponentialRampToValueAtTime(.25, t0+ini+.02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0+ini+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0+ini); o.stop(t0+ini+dur+.05);
+    });
+  } catch(e){}
+}
+function falar(texto){
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR';
+    const voz = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('pt'));
+    if (voz) u.voice = voz;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+$('bannerNovo').onclick = () => { $('bannerNovo').style.display = 'none'; };
+
+async function marcarUltimoId(){
+  const { data } = await sb.from('agendamentos')
+    .select('id').order('id', { ascending:false }).limit(1);
+  ultimoIdVisto = (data && data.length) ? data[0].id : 0;
+}
+function iniciarPolling(){
+  pararPolling();
+  pollingTimer = setInterval(verificarNovos, 20000); // a cada 20 segundos
+}
+function pararPolling(){
+  if (pollingTimer){ clearInterval(pollingTimer); pollingTimer = null; }
+}
+async function verificarNovos(){
+  if (!sessao) return;
+  const { data } = await sb.from('agendamentos')
+    .select('*').eq('origem', 'pagina').gt('id', ultimoIdVisto)
+    .order('id', { ascending:true });
+  if (!data || !data.length) return;
+  data.forEach(a => {
+    ultimoIdVisto = Math.max(ultimoIdVisto, a.id);
+    const banner = $('bannerNovo');
+    banner.innerHTML = '🔔 Novo agendamento da página!<small>'+
+      a.cliente_nome+' · '+a.servico_nome+' · '+diaCurto(a.data)+
+      ' às '+String(a.hora).slice(0,5)+'</small>';
+    banner.style.display = 'block';
+    setTimeout(() => { banner.style.display = 'none'; }, 12000);
+    tocarToque();
+    falar('Agendamento marcado! '+a.cliente_nome+', '+a.servico_nome+', '+
+          diaCurto(a.data)+' às '+String(a.hora).slice(0,5));
+  });
+  carregarAgenda(); carregarProximos();
+}
+
+// ---------- lançamento manual (origem 'painel') ----------
+function montarFormNovo(){
+  const selSv = $('nvServico'); selSv.innerHTML = '';
+  servicosPainel.filter(s => s.ativo).forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.id; o.textContent = s.nome+' — '+BRL(s.preco_centavos);
+    selSv.appendChild(o);
+  });
+  const selHora = $('nvHora'); selHora.innerHTML = '';
+  for (let h = 7; h <= 22; h++){
+    const o = document.createElement('option');
+    o.value = String(h).padStart(2,'0')+':00';
+    o.textContent = o.value;
+    selHora.appendChild(o);
+  }
+  selHora.value = '09:00';
+  ['nvServico','nvData','nvHora'].forEach(id => $(id).onchange = previewPrecoNovo);
+  previewPrecoNovo();
+}
+async function previewPrecoNovo(){
+  const id = $('nvServico').value, data = $('nvData').value, hora = $('nvHora').value;
+  if (!id || !data || !hora){ $('nvPreco').textContent = ''; return; }
+  const { data: r } = await sb.rpc('calcular_preco',
+    { p_servico_id: parseInt(id,10), p_data: data, p_hora: hora });
+  $('nvPreco').innerHTML = r
+    ? 'Valor: <b style="color:var(--dourado)">'+BRL(r.preco_centavos)+'</b> ('+(CAT_NOME[r.categoria]||r.categoria)+')'
+    : '';
+  $('nvPreco').dataset.preco = r ? r.preco_centavos : '';
+  $('nvPreco').dataset.categoria = r ? r.categoria : '';
+}
+$('btnSalvarNovo').onclick = async () => {
+  const alerta = $('alertaNovo'); limpaAlerta(alerta);
+  const sv = servicosPainel.find(s => s.id === parseInt($('nvServico').value, 10));
+  const nome = $('nvNome').value.trim();
+  const fone = normalizaFone($('nvFone').value);
+  if (!sv){ mostraAlerta(alerta, 'erro', 'Escolha o serviço.'); return; }
+  if (nome.length < 2){ mostraAlerta(alerta, 'erro', 'Digite o nome do cliente.'); return; }
+  if (!fone){ mostraAlerta(alerta, 'erro', 'Digite o WhatsApp do cliente com DDD.'); return; }
+  await previewPrecoNovo();
+  const preco = parseInt($('nvPreco').dataset.preco || '0', 10);
+  if (!preco){ mostraAlerta(alerta, 'erro', 'Não consegui calcular o valor. Confira dia e hora.'); return; }
+
+  const btn = $('btnSalvarNovo'); btn.disabled = true; btn.textContent = 'Salvando…';
+  const { data: novo, error } = await sb.from('agendamentos').insert({
+    cliente_nome: nome, cliente_telefone: fone,
+    servico_id: sv.id, servico_nome: sv.nome,
+    data: $('nvData').value, hora: $('nvHora').value,
+    preco_centavos: preco,
+    categoria_preco: $('nvPreco').dataset.categoria || 'normal',
+    origem: 'painel', status: 'agendado',
+    observacao: $('nvObs').value.trim() || null
+  }).select('id').single();
+  if (!error && novo) ultimoIdVisto = Math.max(ultimoIdVisto, novo.id);
+  btn.disabled = false; btn.textContent = 'Salvar agendamento';
+  if (error){ mostraAlerta(alerta, 'erro', 'Não consegui salvar. Confira a internet e tente de novo.'); return; }
+  mostraAlerta(alerta, 'ok', '✅ Agendamento salvo para '+nome+'.');
+  $('nvNome').value = ''; $('nvFone').value = ''; $('nvObs').value = '';
+  carregarAgenda(); carregarProximos();
+};
+
+// ---------- clientes ----------
+$('buscaCliente').oninput = () => renderClientes();
+let clientesCache = [];
+async function carregarClientes(){
+  const { data } = await sb.from('clientes').select('*').order('nome');
+  clientesCache = data || [];
+  renderClientes();
+}
+function renderClientes(){
+  const termo = ($('buscaCliente').value || '').toLowerCase();
+  const box = $('listaClientes'); box.innerHTML = '';
+  const lista = clientesCache.filter(c =>
+    c.nome.toLowerCase().includes(termo) ||
+    String(c.telefone).includes(termo.replace(/\D/g,'')));
+  if (!lista.length){ box.innerHTML = '<p class="suave">Nenhum cliente encontrado.</p>'; return; }
+  lista.forEach(c => {
+    const div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = '<div><div class="quem">'+c.nome+'</div>'+
+      '<div class="fone">📱 '+formataFone(c.telefone)+'</div></div>';
+    const b = document.createElement('button');
+    b.className = 'btn btn-wa btn-mini'; b.textContent = 'WhatsApp';
+    b.onclick = () => window.open('https://wa.me/'+c.telefone, '_blank');
+    div.appendChild(b);
+    box.appendChild(div);
+  });
+}
+
+// ---------- serviços e preços (edição) ----------
+function montarServicosEdicao(){
+  const box = $('listaServicos'); box.innerHTML = '';
+  if (!servicosPainel.length){ box.innerHTML = '<p class="suave">Nenhum serviço.</p>'; return; }
+  const reais = c => c == null ? '' : (c/100).toFixed(2).replace('.', ',');
+  servicosPainel.forEach(s => {
+    const div = document.createElement('div'); div.className = 'item';
+    div.style.display = 'block';
+    div.innerHTML =
+      '<label>Nome</label><input data-f="nome" value="'+s.nome.replace(/"/g,'&quot;')+'">'+
+      '<div class="grade2">'+
+      '<div><label>Duração (min)</label><input data-f="duracao" type="number" value="'+s.duracao_min+'"></div>'+
+      '<div><label>Preço normal (R$)</label><input data-f="preco" inputmode="decimal" value="'+reais(s.preco_centavos)+'"></div>'+
+      '<div><label>Preço exclusivo (R$) — vazio = normal</label><input data-f="exclusivo" inputmode="decimal" value="'+reais(s.preco_exclusivo_centavos)+'"></div>'+
+      '<div><label>Preço especial (R$) — vazio = normal</label><input data-f="especial" inputmode="decimal" value="'+reais(s.preco_especial_centavos)+'"></div>'+
+      '</div>'+
+      '<label style="display:flex; gap:8px; align-items:center; margin-top:14px">'+
+      '<input data-f="ativo" type="checkbox" style="width:auto" '+(s.ativo ? 'checked' : '')+'> Serviço ativo (aparece na página)</label>';
+    const b = document.createElement('button');
+    b.className = 'btn btn-ouro btn-mini'; b.textContent = 'Salvar este serviço';
+    b.style.marginTop = '10px';
+    b.onclick = async () => {
+      const q = f => div.querySelector('[data-f="'+f+'"]');
+      const centavos = v => {
+        v = String(v).trim().replace(/\./g,'').replace(',', '.');
+        if (v === '') return null;
+        const n = parseFloat(v);
+        return isNaN(n) ? null : Math.round(n*100);
+      };
+      const preco = centavos(q('preco').value);
+      if (preco == null){ alert('O preço normal não pode ficar vazio.'); return; }
+      b.disabled = true; b.textContent = 'Salvando…';
+      const { error } = await sb.from('servicos').update({
+        nome: q('nome').value.trim(),
+        duracao_min: parseInt(q('duracao').value, 10) || 60,
+        preco_centavos: preco,
+        preco_exclusivo_centavos: centavos(q('exclusivo').value),
+        preco_especial_centavos: centavos(q('especial').value),
+        ativo: q('ativo').checked
+      }).eq('id', s.id);
+      b.disabled = false; b.textContent = 'Salvar este serviço';
+      if (error){ alert('Não consegui salvar este serviço.'); return; }
+      b.textContent = '✅ Salvo!';
+      setTimeout(() => { b.textContent = 'Salvar este serviço'; carregarBase(); }, 1200);
+    };
+    div.appendChild(b);
+    box.appendChild(div);
+  });
+}
+
+// ---------- anunciantes ----------
+async function carregarAnunciantes(){
+  const { data } = await sb.from('anunciantes').select('*').order('created_at', { ascending:false });
+  const box = $('listaAnunciantes'); box.innerHTML = '';
+  if (!data || !data.length){ box.innerHTML = '<p class="suave">Nenhum anunciante cadastrado.</p>'; return; }
+  data.forEach(a => {
+    const div = document.createElement('div'); div.className = 'item'; div.style.display = 'block';
+    div.innerHTML =
+      '<div class="quem">'+a.nome_comercio+'</div>'+
+      '<div class="fone">📱 '+formataFone(a.celular)+
+      (a.contato_nome ? ' · '+a.contato_nome : '')+
+      '<br>📦 '+(a.plano === 'foto_video' ? '1 foto + 1 vídeo' : '2 vídeos')+
+      ' · '+BRL(a.preco_centavos)+'/mês</div>'+
+      '<div class="grade2">'+
+      '<div><label>Status</label><select data-f="status">'+
+        ['pendente','ativo','vencido','cancelado'].map(st =>
+          '<option value="'+st+'"'+(a.status === st ? ' selected' : '')+'>'+st+'</option>').join('')+
+      '</select></div>'+
+      '<div><label>Foto do anúncio (URL)</label><input data-f="foto" value="'+(a.foto_url || '').replace(/"/g,'&quot;')+'" placeholder="https://…"></div>'+
+      '<div><label>Começa em</label><input data-f="inicio" type="date" value="'+(a.data_inicio || '')+'"></div>'+
+      '<div><label>Termina em</label><input data-f="fim" type="date" value="'+(a.data_fim || '')+'"></div>'+
+      '</div>';
+    const b = document.createElement('button');
+    b.className = 'btn btn-ouro btn-mini'; b.textContent = 'Salvar';
+    b.style.marginTop = '10px';
+    b.onclick = async () => {
+      const q = f => div.querySelector('[data-f="'+f+'"]');
+      b.disabled = true; b.textContent = 'Salvando…';
+      const { error } = await sb.from('anunciantes').update({
+        status: q('status').value,
+        foto_url: q('foto').value.trim() || null,
+        data_inicio: q('inicio').value || null,
+        data_fim: q('fim').value || null
+      }).eq('id', a.id);
+      b.disabled = false; b.textContent = error ? 'Salvar' : '✅ Salvo!';
+      if (error) alert('Não consegui salvar este anunciante.');
+      else setTimeout(() => b.textContent = 'Salvar', 1200);
+    };
+    div.appendChild(b);
+    box.appendChild(div);
+  });
+}
+
+// ---------- configurações ----------
+async function preencherConfig(){
+  const v = chave => configPainel[chave] ? configPainel[chave].valor : '';
+  $('cfgNome').value = v('nome_barbearia') || '';
+  $('cfgWhats').value = v('whatsapp') || '';
+  $('cfgEndereco').value = v('endereco') || '';
+  $('cfgPix').value = v('pix_chave') || '';
+  const hp = v('horario_padrao') || {};
+  $('cfgAbre').value = hp.abre || '08:00';
+  $('cfgFecha').value = hp.fecha || '19:00';
+  const ex = v('exclusivo') || {};
+  $('cfgExIni').value = ex.inicio || '20:00';
+  $('cfgExFim').value = ex.fim || '23:00';
+  carregarFechados();
+}
+async function salvarConfigChave(chave, valor){
+  const atual = configPainel[chave] || { publica:false };
+  const { error } = await sb.from('configuracoes')
+    .upsert({ chave, valor, publica: !!atual.publica, updated_at: new Date().toISOString() },
+            { onConflict: 'chave' });
+  if (!error) configPainel[chave] = { chave, valor, publica: !!atual.publica };
+  return !error;
+}
+$('btnSalvarConfig').onclick = async () => {
+  const alerta = $('alertaConfig'); limpaAlerta(alerta);
+  const whats = String($('cfgWhats').value).replace(/\D/g,'');
+  if (whats.length < 12){ mostraAlerta(alerta, 'erro', 'WhatsApp inválido: use DDI 55 + DDD + número.'); return; }
+  const hpAtual = configPainel.horario_padrao ? configPainel.horario_padrao.valor : {};
+  const exAtual = configPainel.exclusivo ? configPainel.exclusivo.valor : {};
+  const btn = $('btnSalvarConfig'); btn.disabled = true; btn.textContent = 'Salvando…';
+  const oks = await Promise.all([
+    salvarConfigChave('nome_barbearia', $('cfgNome').value.trim()),
+    salvarConfigChave('whatsapp', whats),
+    salvarConfigChave('endereco', $('cfgEndereco').value.trim()),
+    salvarConfigChave('pix_chave', $('cfgPix').value.trim()),
+    salvarConfigChave('horario_padrao',
+      Object.assign({}, hpAtual, { abre: $('cfgAbre').value, fecha: $('cfgFecha').value })),
+    salvarConfigChave('exclusivo',
+      Object.assign({}, exAtual, { inicio: $('cfgExIni').value, fim: $('cfgExFim').value }))
+  ]);
+  btn.disabled = false; btn.textContent = 'Salvar configurações';
+  if (oks.every(Boolean)) mostraAlerta(alerta, 'ok', '✅ Configurações salvas. A página do cliente já usa os novos valores.');
+  else mostraAlerta(alerta, 'erro', 'Alguma configuração não salvou. Confira a internet e tente de novo.');
+};
+
+async function carregarFechados(){
+  const { data } = await sb.from('dias_fechados').select('*').order('data');
+  const box = $('listaFechados'); box.innerHTML = '';
+  if (!data || !data.length){ box.innerHTML = '<p class="suave">Nenhum dia fechado cadastrado.</p>'; return; }
+  data.forEach(d => {
+    const div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = '<div><div class="quem">'+diaCurto(d.data)+'</div>'+
+      '<div class="fone">'+(d.motivo || '')+'</div></div>';
+    const b = document.createElement('button');
+    b.className = 'btn btn-perigo btn-mini'; b.textContent = 'Remover';
+    b.onclick = async () => {
+      await sb.from('dias_fechados').delete().eq('data', d.data);
+      carregarFechados();
+    };
+    div.appendChild(b);
+    box.appendChild(div);
+  });
+}
+$('btnAddFechado').onclick = async () => {
+  const data = $('novoFechadoData').value;
+  if (!data){ alert('Escolha a data do dia fechado.'); return; }
+  const { error } = await sb.from('dias_fechados')
+    .insert({ data, motivo: $('novoFechadoMotivo').value.trim() || null });
+  if (error){ alert('Não consegui adicionar (talvez o dia já esteja cadastrado).'); return; }
+  $('novoFechadoData').value = ''; $('novoFechadoMotivo').value = '';
+  carregarFechados();
+};
+</script>
+</body>
+</html>
