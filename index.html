@@ -264,7 +264,7 @@
     </div></div>
     <div id="boasVindas" class="escondido">
       <p class="dica" style="font-size:15px">👋 Que bom te ver de novo, <b id="nomeSalvo"></b>!
-      Vou usar seu nome e WhatsApp salvos. <button class="link" id="btnTrocarDados" type="button">Trocar dados</button></p>
+      Seus dados já estão preenchidos — confira e confirme.</p>
     </div>
     <div id="formDados">
       <label for="inpNome">Seu nome</label>
@@ -631,13 +631,9 @@ function prepararClienteSalvo(){
     $('inpFone').value = clienteSalvo.telefone;
     $('nomeSalvo').textContent = clienteSalvo.nome.split(' ')[0];
     $('boasVindas').classList.remove('escondido');
-    $('formDados').classList.add('escondido'); // pula a etapa de digitar de novo
+    // os campos ficam sempre visíveis, já preenchidos e editáveis
   }
 }
-$('btnTrocarDados').onclick = () => {
-  $('formDados').classList.remove('escondido');
-  $('boasVindas').classList.add('escondido');
-};
 
 function textoResumo(){
   if (!sel.servico || !sel.data || !sel.hora) return '';
